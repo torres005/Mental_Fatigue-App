@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MindPrep · Student Wellness Companion</title>
+  <meta name="description" content="Mental wellness support for NEET, JEE, UPSC, CAT, GATE, CUET students. Track mood, manage stress, journal, and breathe."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- Ambient blobs -->
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-mark">🧠</div>
+      <div class="logo-name">Mind<span>Prep</span></div>
+    </div>
+    <div class="header-right">
+      <div class="streak-badge" id="streak-badge">🔥 <span id="streak-count">0</span> day streak</div>
+      <div class="date-badge" id="date-badge"></div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">🎓 Built for Indian Exam Warriors</div>
+    <h1>Your mind matters as much<br/>as your <em>rank.</em></h1>
+    <p>Track your daily emotional health, manage exam stress, breathe through anxiety, and journal your thoughts — one day at a time through NEET, JEE, UPSC and beyond.</p>
+    <div class="exam-chips">
+      <span class="exam-chip">NEET</span><span class="exam-chip">JEE</span>
+      <span class="exam-chip">CUET</span><span class="exam-chip">CAT</span>
+      <span class="exam-chip">GATE</span><span class="exam-chip">UPSC</span>
+      <span class="exam-chip">Boards</span><span class="exam-chip">CLAT</span>
+      <span class="exam-chip">SSC</span><span class="exam-chip">NDA</span>
+    </div>
+  </section>
+
+  <!-- TAB NAV -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('mood', this)">
+      <span class="tab-icon">😊</span> Mood Check-In
+    </button>
+    <button class="tab-btn" onclick="switchTab('breathe', this)">
+      <span class="tab-icon">🌬️</span> Breathe
+    </button>
+    <button class="tab-btn" onclick="switchTab('journal', this)">
+      <span class="tab-icon">📔</span> Journal
+    </button>
+    <button class="tab-btn" onclick="switchTab('insights', this)">
+      <span class="tab-icon">📊</span> Insights
+    </button>
+    <button class="tab-btn" onclick="switchTab('support', this)">
+      <span class="tab-icon">💙</span> Support
+    </button>
+  </nav>
+
+  <!-- TAB 1: MOOD CHECK-IN -->
+  <div class="panel active" id="panel-mood">
+
+    <div id="already-checked-in" class="hidden">
+      <div class="today-mood-banner" id="today-banner">
+        <div class="today-mood-emoji" id="today-emoji">😊</div>
+        <div class="today-mood-text">
+          <div class="label">Today's Mood</div>
+          <div class="value" id="today-value">—</div>
+          <div class="sub" id="today-triggers-display">No triggers logged</div>
+        </div>
+        <button class="btn-secondary" onclick="resetCheckIn()">Edit</button>
+      </div>
+    </div>
+
+    <div id="checkin-form">
+      <div class="card">
+        <div class="card-title">
+          <div class="card-icon" style="background:var(--indigo-g)">😊</div>
+          How are you feeling right now?
+        </div>
+        <div class="section-sub">Be honest — no one else sees this. Your feelings are valid, whatever they are.</div>
+        <div class="mood-scale" id="mood-scale"></div>
+        <div id="mood-label-display" style="text-align:center;font-size:14px;color:var(--txt2);margin-bottom:20px;min-height:22px;font-style:italic"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-icon" style="background:var(--rose-g)">⚡</div>
+          What's weighing on you today?
+          <span style="font-size:11px;font-weight:400;font-style:italic;margin-left:4px">(select all that apply)</span>
+        </div>
+        <div class="trigger-grid" id="trigger-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-icon" style="background:var(--emerald-g)">✍️</div>
+          Quick reflection (optional)
+        </div>
+        <textarea class="journal-textarea" id="quick-note"
+          placeholder="What's one thing on your mind right now? A few words is enough..."
+          style="min-height:100px"></textarea>
+        <div class="journal-meta">
+          <span class="char-count" id="quick-char">0 / 280</span>
+        </div>
+        <button class="btn-primary" id="checkin-btn" onclick="submitCheckIn()">
+          ✅ Save Today's Check-In
+        </button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="wellness-suggestion">
+      <div class="card-title">
+        <div class="card-icon" style="background:var(--emerald-g)">💡</div>
+        Personalized suggestion for you
+      </div>
+      <div id="suggestion-text" style="font-size:14px;color:var(--txt2);line-height:1.8"></div>
+      <div class="flex-row mt-16">
+        <button class="btn-primary" style="width:auto;padding:11px 22px;font-size:13px"
+          onclick="switchTab('breathe', document.querySelectorAll('.tab-btn')[1])">🌬️ Try Breathing</button>
+        <button class="btn-secondary"
+          onclick="switchTab('journal', document.querySelectorAll('.tab-btn')[2])">📔 Open Journal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: BREATHE -->
+  <div class="panel" id="panel-breathe">
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-icon" style="background:rgba(14,165,233,.1)">🌬️</div>
+        Breathing Technique
+      </div>
+      <div class="section-sub">Choose a technique that fits your current state. Even 2 minutes can shift your nervous system.</div>
+      <div class="breathe-technique">
+        <div class="tech-card active" id="tech-478" onclick="selectTech('478')">
+          <div class="tech-name">4-7-8</div>
+          <div class="tech-ratio">Calm anxiety</div>
+        </div>
+        <div class="tech-card" id="tech-box" onclick="selectTech('box')">
+          <div class="tech-name">Box</div>
+          <div class="tech-ratio">Deep focus</div>
+        </div>
+        <div class="tech-card" id="tech-deep" onclick="selectTech('deep')">
+          <div class="tech-name">4-4-6</div>
+          <div class="tech-ratio">Quick reset</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card breathe-center">
+      <div class="breath-ring-wrap">
+        <div class="breath-ring-outer"></div>
+        <div class="breath-circle" id="breath-circle">
+          <div class="breath-emoji" id="breath-emoji">🌿</div>
+          <div class="breath-word" id="breath-word">Ready</div>
+        </div>
+      </div>
+      <div class="breath-count" id="breath-count">—</div>
+      <div class="breath-progress" id="breath-progress">Choose a technique and press Start</div>
+      <div class="mt-16">
+        <button class="breathe-start" id="breathe-start-btn" onclick="toggleBreathe()">▶ Start</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-icon" style="background:rgba(16,185,129,.1)">💡</div>
+        Why breathing works
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div style="padding:14px;border-radius:var(--rs);background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.15)">
+          <div style="font-size:20px;margin-bottom:8px">⚡</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:4px">Lowers Cortisol</div>
+          <div style="font-size:12px;color:var(--txt2)">Slow breathing signals your brain to reduce stress hormones in under 60 seconds.</div>
+        </div>
+        <div style="padding:14px;border-radius:var(--rs);background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15)">
+          <div style="font-size:20px;margin-bottom:8px">🎯</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:4px">Improves Focus</div>
+          <div style="font-size:12px;color:var(--txt2)">Box breathing is used by Navy SEALs and surgeons to restore mental clarity under pressure.</div>
+        </div>
+        <div style="padding:14px;border-radius:var(--rs);background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.15)">
+          <div style="font-size:20px;margin-bottom:8px">😴</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:4px">Better Sleep</div>
+          <div style="font-size:12px;color:var(--txt2)">The 4-7-8 technique before bed reduces sleep-onset anxiety and improves rest quality.</div>
+        </div>
+        <div style="padding:14px;border-radius:var(--rs);background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.15)">
+          <div style="font-size:20px;margin-bottom:8px">💪</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:4px">Exam Performance</div>
+          <div style="font-size:12px;color:var(--txt2)">3 minutes of deep breathing before a test improves working memory and recall by up to 16%.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: JOURNAL -->
+  <div class="panel" id="panel-journal">
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-icon" style="background:rgba(139,92,246,.1)">📔</div>
+        Guided Journal
+      </div>
+      <div class="section-sub">Writing even 5 minutes a day reduces anxiety and builds clarity. Pick a prompt or write freely.</div>
+      <div class="prompt-cards" id="prompt-cards"></div>
+      <div class="journal-prompt-display" id="active-prompt-display">
+        📝 Write freely — no prompt, just your thoughts.
+      </div>
+      <textarea class="journal-textarea" id="journal-text"
+        placeholder="Start writing here... this is your safe space. Be as honest as you want — no one else reads this."></textarea>
+      <div class="journal-meta">
+        <span class="char-count" id="journal-char">0 characters</span>
+        <span class="mood-link text-indigo" id="journal-mood-ref"></span>
+      </div>
+      <button class="btn-primary" onclick="saveJournalEntry()">💾 Save Entry</button>
+    </div>
+
+    <div class="journal-entries" id="journal-entries-container">
+      <div class="card-title" style="margin-bottom:14px">
+        <div class="card-icon" style="background:rgba(99,102,241,.1)">📚</div>
+        Previous Entries
+        <span id="entries-count" style="margin-left:auto;font-size:11px;color:var(--txt3)"></span>
+      </div>
+      <div id="journal-entries-list">
+        <div style="text-align:center;padding:32px;color:var(--txt3);font-size:13px">
+          No entries yet. Write your first one above ✨
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: INSIGHTS -->
+  <div class="panel" id="panel-insights">
+
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card">
+        <div class="stat-value text-indigo" id="stat-checkins">0</div>
+        <div class="stat-label">Check-ins</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-avg-mood">—</div>
+        <div class="stat-label">Avg Mood</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value text-emerald" id="stat-journals">0</div>
+        <div class="stat-label">Journals</div>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-title">
+        <span>📈 Mood Trend — Last 14 Days</span>
+        <span style="font-size:11px;color:var(--txt3)" id="chart-range-label"></span>
+      </div>
+      <svg id="mood-chart" viewBox="0 0 760 160" preserveAspectRatio="none">
+        <text x="380" y="90" fill="#4b5563" text-anchor="middle" font-size="13" font-family="Inter">
+          Log your mood daily to see your trend here.
+        </text>
+      </svg>
+      <div class="chart-x-labels" id="chart-x-labels"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-icon" style="background:var(--rose-g)">⚡</div>
+        Top Stress Triggers
+      </div>
+      <div class="trigger-insight-list" id="trigger-insight-list">
+        <div style="text-align:center;padding:20px;color:var(--txt3);font-size:13px">Track check-ins with triggers to see patterns here.</div>
+      </div>
+    </div>
+
+    <div class="affirmation-card" id="affirmation-card">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--indigo);margin-bottom:12px">Today's Affirmation</div>
+      <div class="affirmation-quote" id="aff-quote"></div>
+      <div class="affirmation-author" id="aff-author"></div>
+      <div class="affirmation-nav" id="aff-nav"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-icon" style="background:var(--emerald-g)">🌱</div>
+        Wellness for Exam Season
+      </div>
+      <div class="section-sub">Research-backed practices that keep your mind sharp and emotions balanced during intense prep periods.</div>
+      <div id="tips-accordion"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: SUPPORT -->
+  <div class="panel" id="panel-support">
+
+    <div class="emergency-banner">
+      <span style="font-size:20px">🚨</span>
+      <span>If you're in crisis or having thoughts of self-harm, please reach out immediately. You matter.</span>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">
+        <div class="card-icon" style="background:var(--rose-g)">📞</div>
+        Mental Health Helplines — India
+      </div>
+      <div class="section-sub">Free, confidential, available 24×7. One call can change everything.</div>
+      <div id="helplines-container"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-icon" style="background:var(--emerald-g)">🌿</div>
+        Wellness Toolkit
+      </div>
+      <div class="section-sub">Quick exercises and strategies designed specifically for students under exam pressure.</div>
+      <div class="wellness-grid" id="wellness-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-icon" style="background:var(--amber-g)">💬</div>
+        Words from Toppers & Mentors
+      </div>
+      <div id="mentor-quotes-container"></div>
+    </div>
+
+  </div>
+</div><!-- /.app -->
+
+<!-- WELLNESS MODAL -->
+<div class="modal-backdrop" id="wellness-modal" onclick="closeWellnessModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('wellness-modal').classList.remove('open')">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">Saved!</span>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
